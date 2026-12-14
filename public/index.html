@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinTrack – Personal Finance & Subscription Tracker</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💸</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="auth" class="hidden">
+  <div class="auth-card">
+    <h1 class="logo">FIN<br>TRACK</h1>
+    <p class="tag">Personal Finance &amp; Subscription Tracker</p>
+    <form id="login-form">
+      <h2>Log in</h2>
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Password" required>
+      <button class="btn">Log in</button>
+      <p class="switch">New here? <a href="#" data-show="register-form">Create an account</a></p>
+    </form>
+    <form id="register-form" class="hidden">
+      <h2>Create account</h2>
+      <input name="name" placeholder="Full name" required>
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Password (min 6 characters)" minlength="6" required>
+      <button class="btn">Register</button>
+      <p class="switch">Have an account? <a href="#" data-show="login-form">Log in</a></p>
+    </form>
+    <p id="auth-error" class="error"></p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <aside>
+    <div class="brand">FINTRACK</div>
+    <nav id="nav"></nav>
+    <div class="user"><span id="user-name"></span><button class="link" id="logout">Log out</button></div>
+  </aside>
+  <main id="view"></main>
+</div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
