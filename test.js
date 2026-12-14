@@ -1,0 +1,27 @@
+process.env.DB_PASSWORD='pw'; process.env.DB_USER='root';
+const app = require('./server'); const { pool } = require('./db');
+(async () => {
+  const srv = app.listen(3112); const B = 'http://127.0.0.1:3112/api'; let tok;
+  const r = async (m, p, body) => { const x = await fetch(B + p, { method: m, headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) }, body: body && JSON.stringify(body) }); return [x.status, await x.json()]; };
+  const show = (l, v) => console.log(l.padEnd(24), JSON.stringify(v).slice(0, 230));
+  let x = await r('POST', '/auth/register', { name: 'Test', email: 't' + Date.now() + '@x.com', password: 'secret1' }); tok = x[1].token; show('register', x[0]);
+  show('bad login (401)', (await r('POST', '/auth/login', { email: 'ahmed@example.com', password: 'zzz' }))[0]);
+  const acc = (await r('POST', '/accounts', { acct_name: 'Bank', acct_type: 'bank', balance: 10000 }))[1]; show('account', acc);
+  show('txn 900', (await r('POST', '/transactions', { account_id: acc.account_id, category_id: 4, txn_type: 'expense', amount: 900, txn_date: '2026-12-10' }))[0]);
+  await r('POST', '/budgets', { category_id: 4, monthly_limit: 1000, month: '2026-12' });
+  await r('POST', '/transactions', { account_id: acc.account_id, category_id: 4, txn_type: 'expense', amount: 150, txn_date: '2026-12-11' });
+  show('budgets', (await r('GET', '/budgets?month=2026-12'))[1]);
+  show('alerts', (await r('GET', '/alerts'))[1].map(a => a.alert_type + ': ' + a.message));
+  show('balance now', (await r('GET', '/accounts'))[1][0].balance);
+  show('foreign acct (403)', (await r('POST', '/transactions', { account_id: 1, txn_type: 'expense', amount: 5 }))[0]);
+  show('negative amt (400)', (await r('POST', '/transactions', { account_id: acc.account_id, txn_type: 'expense', amount: -5 }))[0]);
+  const sub = (await r('POST', '/subscriptions', { acct_id: acc.account_id, sub_name: 'Netflix', amount: 1500, next_due_date: '2026-12-16' }))[1];
+  await r('PATCH', '/subscriptions/' + sub.sub_id, { amount: 1700 });
+  show('price history', (await r('GET', `/subscriptions/${sub.sub_id}/history`))[1]);
+  show('pay -> next due', (await r('POST', `/subscriptions/${sub.sub_id}/pay`))[1].next_due_date);
+  show('dashboard', (await r('GET', '/dashboard?year=2026&month=12'))[1]);
+  show('category report', (await r('GET', '/reports/categories?year=2026&month=12'))[1]);
+  show('trend', (await r('GET', '/reports/trend'))[1]);
+  tok = null; show('no token (401)', (await r('GET', '/accounts'))[0]);
+  srv.close(); await pool.end(); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });
